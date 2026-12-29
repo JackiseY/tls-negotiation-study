@@ -1,0 +1,7 @@
+site,rank_start,rank_end,eligible,classical
+Campus,1,100000,50294,4650
+Residential,1,100000,50450,4656
+Campus,1,1000,440,96
+Campus,1001,10000,4369,640
+Campus,10001,50000,18653,2079
+Campus,50001,100000,26832,1835
