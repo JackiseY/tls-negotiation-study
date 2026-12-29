@@ -1,0 +1,5 @@
+comparison,unit,eligible_in_both,switches
+October vs November (top 10000),Listed domains,4410,32
+Campus vs residential (Nov 25),Web names,49161,17
+Campus vs residential (Nov 26),Web names,54102,2
+TCP vs QUIC (residential),Web names,56378,23

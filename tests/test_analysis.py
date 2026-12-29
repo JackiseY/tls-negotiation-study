@@ -1,4 +1,5 @@
 import unittest
+import re
 from dataclasses import replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -61,6 +62,12 @@ class SummaryTests(unittest.TestCase):
         exaggerated = [replace(row, classical=row.eligible) for row in self.rows]
         with self.assertRaisesRegex(ValueError, "axis"):
             figure(exaggerated)
+
+    def test_interactive_rank_inputs(self):
+        page = (ROOT / "explorer.html").read_text(encoding="utf-8")
+        obs = re.findall(r'data-n="([0-9]+)" data-x="([0-9]+)"', page)
+        self.assertEqual([(int(n), int(x)) for n,x in obs],
+                         [(b.eligible, b.classical) for b in self.bands])
 
     def test_bad_rows(self):
         for changes in (dict(eligible=0), dict(classical=-1), dict(classical=441),

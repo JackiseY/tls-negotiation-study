@@ -1,12 +1,19 @@
 # TLS 1.3 key exchange across two networks
 
-[Project page](https://jingboyue.com/projects/#ece-50877) · [One-page brief](brief.pdf) · [Aggregate counts](data/counts.csv)
+[Interactive study](https://jingboyue.com/projects/tls/) · [One-page brief](brief.pdf) · [Selected slides](presentation/selected-results.pdf) · [Contributions](docs/contributions.md)
 
-**How often did domains that supported hybrid key exchange also complete a classical handshake?** In November 2026, the proportion rounded to **9.2%** at both observation sites. The campus results varied considerably across Tranco rank ranges.
+**How often did domains that supported hybrid key exchange also complete a classical handshake?** In November 2026, the proportion rounded to **9.2%** on both the campus and residential networks in Taiwan. The campus results varied considerably across Tranco rank ranges.
 
 ![Two networks, site estimates, disjoint rank bands and cumulative shares](figures/overview.gif)
 
-This repository reproduces selected HTTPS results from a Purdue ECE 50877 team project. It contains a new offline analysis of aggregate counts from the final report. The original course repository remains private.
+This is the public analysis companion to a Purdue ECE 50877 team project. The main estimate concerns HTTPS over TCP. The study also covered QUIC and SMTP, with a different eligible population for each service.
+
+| Explore the study | Materials |
+| --- | --- |
+| Research design and interpretation | [Study notes and source map](docs/study.md) · [Team and individual contributions](docs/contributions.md) |
+| Original results slides | [Rank, services and paired observations](presentation/selected-results.pdf) |
+| Site estimates and rank bands | [Counts](data/counts.csv) · [Python analysis](analyze.py) · [Animation renderer](animate.cjs) |
+| Service and paired comparisons | [Tables](docs/comparisons.md) · [Services](data/services.csv) · [Matched observations](data/matched.csv) · [Python analysis](comparisons.py) |
 
 ## Two separate observations
 
@@ -42,11 +49,12 @@ Use Python 3.9 or newer from the repository root. No packages, data downloads or
 
 ```sh
 python3 analyze.py --check
+python3 comparisons.py --check
 python3 -m unittest discover -s tests -v
 python3 analyze.py
 ```
 
-The first command prints the rates and verifies the checked-in SVG. The second checks the input bounds, partition totals, interval calculations and figure. The last regenerates the SVG. The CSV has two site totals and four campus subgroups. Summing all six rows would double-count observations.
+The two checks verify the static chart and comparison tables. The tests cover input bounds, partition totals, interval calculations and the values in the presentation. Run `python3 analyze.py` to regenerate the SVG and `python3 comparisons.py` to regenerate the Markdown tables. The [rank CSV](data/counts.csv) has two site totals and four campus subgroups. Summing all six rows would double-count observations.
 
 ## Rebuild the animation (optional)
 
@@ -63,4 +71,4 @@ The first command downloads the renderer dependencies. Rendering is offline. The
 
 Adam Fan, Daniel Tsai and Jingbo Yue. *Classical Key Exchange in Post-Quantum-Capable TLS Servers: A Large-Scale Measurement*. Purdue University, ECE 50877, Fall 2026. The two totals come from Section 4.1 and the four campus rows from Figure 3 of the final team report. The opening diagram adapts the sampling overview in Figure 2 for the listed-domain HTTPS subset. The rank plot shows only the campus series. The cumulative rates are derived from those four rows.
 
-This public edition covers the aggregate HTTPS comparison. The [MIT license](LICENSE) applies to the new analysis and test code. The underlying team report, original software and individual measurements are outside this release.
+The [MIT license](LICENSE) applies to the new analysis, rendering and test code only. The slides and team materials are excluded. The original measurement software, individual observations and full report remain private.

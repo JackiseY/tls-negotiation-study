@@ -1,0 +1,4 @@
+service,site,unit,eligible,classical
+HTTPS over TCP,Campus,Listed domains,50294,4650
+HTTPS over QUIC,Residential,Matched web names,56378,5073
+SMTP STARTTLS,Campus,Mail exchanger names,778,72
