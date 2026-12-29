@@ -105,11 +105,12 @@ def figure(rows):
              '<title id="title">Classical key exchange by Tranco rank</title>',
              '<desc id="desc">Campus HTTPS observations among hybrid-capable domains. '
              'Whiskers show nominal 95% Wilson intervals.</desc>',
-             '<rect width="1080" height="720" fill="#10263c"/>',
-             '<g font-family="Arial, Helvetica, sans-serif" fill="#f4fbff">']
+             '<rect width="1080" height="720" fill="#fff9ec"/>',
+             '<g font-family="Liberation Sans, Arial, Helvetica, sans-serif" fill="#30231e">']
 
-    def label(x, y, size, value, color="#f4fbff", anchor="start", weight=400):
-        parts.append(f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{weight}" '
+    def label(x, y, size, value, color="#30231e", anchor="start", weight=400):
+        family = 'Georgia, Liberation Serif, serif' if size == 60 else 'inherit'
+        parts.append(f'<text font-family="{family}" x="{x}" y="{y}" font-size="{size}" font-weight="{weight}" '
                      f'text-anchor="{anchor}" fill="{color}">{value}</text>')
 
     def line(x, y, a, b, color, width=2, dash="none"):
@@ -120,29 +121,29 @@ def figure(rows):
     def xpos(fraction):
         return 338 + 1800 * fraction
 
-    soft, cyan, gold = "#bfdae8", "#6be5d6", "#ffce81"
+    soft, wine, ochre = "#67564a", "#982545", "#975610"
     label(46, 78, 60, "Classical key exchange", weight=700)
     label(48, 137, 37, "TLS 1.3   /   Campus HTTPS", soft)
-    label(1031, 137, 38, f"Overall {campus.rate:.1%}", gold, "end", 700)
-    line(48, 171, 1032, 171, "#4c687e")
+    label(1031, 137, 38, f"Overall {campus.rate:.1%}", ochre, "end", 700)
+    line(48, 171, 1032, 171, "#30231e")
     label(48, 238, 34, "Tranco rank", soft)
     for tick in range(0, 31, 10):
         x = xpos(tick/100)
         label(x, 238, 32, f"{tick}%", soft, "middle")
-        line(x, 260, x, 602, "#38556c")
+        line(x, 260, x, 602, "#dacebb")
     x = xpos(campus.rate)
-    line(x, 260, x, 602, gold, 4, "10 8")
+    line(x, 260, x, 602, ochre, 4, "10 8")
     for i, row in enumerate(bands):
         y = 300 + 87*i
         low, high = map(xpos, row.interval)
         label(48, y+13, 34, f"{row.start:,}–{row.end:,}")
-        line(xpos(0), y, xpos(row.rate), y, "#2d6b82", 24)
-        line(low, y, high, y, cyan, 5)
+        line(xpos(0), y, xpos(row.rate), y, "#eac4c3", 16)
+        line(low, y, high, y, wine, 5)
         for edge in (low, high):
-            line(edge, y-13, edge, y+13, cyan, 3)
-        parts.append(f'<circle cx="{xpos(row.rate):.2f}" cy="{y}" r="5" fill="#fff"/>')
-        label(1031, y+14, 41, f"{row.rate:.1%}", cyan, "end", 700)
-    line(48, 620, 1032, 620, "#4c687e")
+            line(edge, y-13, edge, y+13, wine, 3)
+        parts.append(f'<circle cx="{xpos(row.rate):.2f}" cy="{y}" r="7" fill="#982545"/>')
+        label(1031, y+14, 41, f"{row.rate:.1%}", wine, "end", 700)
+    line(48, 620, 1032, 620, "#30231e")
     label(48, 680, 35, f"{campus.eligible:,} eligible domains", soft)
     label(1031, 680, 35, "95% Wilson intervals", soft, "end")
     return "\n".join([*parts, "</g></svg>", ""])
