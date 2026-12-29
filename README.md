@@ -4,6 +4,8 @@
 
 **How often did domains that supported hybrid key exchange also complete a classical handshake?** In November 2026, the proportion rounded to **9.2%** at both observation sites. The campus results varied considerably across Tranco rank ranges.
 
+![Two networks, site estimates, disjoint rank bands and cumulative shares](figures/overview.gif)
+
 This repository reproduces selected HTTPS results from a Purdue ECE 50877 team project. It contains a new offline analysis of aggregate counts from the final report. The original course repository remains private.
 
 ## Two separate observations
@@ -21,9 +23,20 @@ The starting population was the Tranco top 100,000. Eligibility required a succe
 
 Among eligible campus domains, the share was **21.8%** in ranks 1–1,000 and **6.8%** in ranks 50,001–100,000. The latter group accounted for more than half the eligible domains. The overall rate uses the sum of the four numerators divided by the sum of their denominators.
 
+### How the campus estimate changes with coverage
+
+Each row below includes the earlier ranks. The percentages come from pooled counts, so they answer a different question than the four disjoint bands in the chart above.
+
+| Tranco ranks included | Classical / eligible | Cumulative share |
+| --- | ---: | ---: |
+| 1–1,000 | 96 / 440 | 21.8% |
+| 1–10,000 | 736 / 4,809 | 15.3% |
+| 1–50,000 | 2,815 / 23,462 | 12.0% |
+| 1–100,000 | 4,650 / 50,294 | 9.2% |
+
 The intervals describe nominal binomial uncertainty. Shared infrastructure can correlate outcomes across domains. The observations describe the sampled domains and dates. They cannot establish the behavior of every client, the share of Internet traffic, or the security of a particular service.
 
-## Reproduce the figure
+## Reproduce the estimates and static figure
 
 Use Python 3.9 or newer from the repository root. No packages, data downloads or network access are required.
 
@@ -35,8 +48,19 @@ python3 analyze.py
 
 The first command prints the rates and verifies the checked-in SVG. The second checks the input bounds, partition totals, interval calculations and figure. The last regenerates the SVG. The CSV has two site totals and four campus subgroups. Summing all six rows would double-count observations.
 
+## Rebuild the animation (optional)
+
+[animate.cjs](animate.cjs) renders the animated overview from the output of `python3 analyze.py --json`. It uses Node.js and two graphics packages. To reproduce the GIF with the versions used for this release, run the following from the repository root with Node.js 24 and Python 3 on your path.
+
+```sh
+npm install --no-save --package-lock=false @napi-rs/canvas@0.1.100 sharp@0.35.6
+node animate.cjs
+```
+
+The first command downloads the renderer dependencies. Rendering is offline. The layout uses Liberation Sans when available. System fonts can affect the appearance of labels. Set the `PYTHON` environment variable if your Python executable is named differently.
+
 ## Source and scope
 
-Adam Fan, Daniel Tsai and Jingbo Yue. *Classical Key Exchange in Post-Quantum-Capable TLS Servers: A Large-Scale Measurement*. Purdue University, ECE 50877, Fall 2026. The two totals come from Section 4.1 and the four campus rows from Figure 3 of the final team report.
+Adam Fan, Daniel Tsai and Jingbo Yue. *Classical Key Exchange in Post-Quantum-Capable TLS Servers: A Large-Scale Measurement*. Purdue University, ECE 50877, Fall 2026. The two totals come from Section 4.1 and the four campus rows from Figure 3 of the final team report. The opening diagram adapts the sampling overview in Figure 2 for the listed-domain HTTPS subset. The rank plot shows only the campus series. The cumulative rates are derived from those four rows.
 
 This public edition covers the aggregate HTTPS comparison. The [MIT license](LICENSE) applies to the new analysis and test code. The underlying team report, original software and individual measurements are outside this release.

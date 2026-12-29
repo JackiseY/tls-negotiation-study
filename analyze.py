@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import json
 from dataclasses import dataclass
 from math import sqrt
 from pathlib import Path
@@ -65,13 +66,40 @@ def read_counts(path=ROOT / "data/counts.csv"):
         keys = ["rank_start", "rank_end", "eligible", "classical"]
         if reader.fieldnames != ["site", *keys]:
             raise ValueError("Unexpected column names")
-        rows = [Count(r["site"], *(int(r[k]) for k in keys)) for r in reader]
+        rows = []
+        for record in reader:
+            if None in record or None in record.values():
+                raise ValueError(f"Wrong number of columns at line {reader.line_num}")
+            rows.append(Count(record["site"], *(int(record[k]) for k in keys)))
     validate(rows)
     return rows
 
 
+def cumulative(bands):
+    """Pool disjoint campus bands by adding counts before taking the ratio."""
+    eligible = classical = 0
+    for band in bands:
+        eligible += band.eligible
+        classical += band.classical
+        yield Count("Campus", 1, band.end, eligible, classical)
+
+
+def animation_data(rows):
+    campus, bands = validate(rows)
+    home = next(r for r in rows if r.site == "Residential")
+
+    def pack(r):
+        return dict(site=r.site, start=r.start, end=r.end, eligible=r.eligible,
+                    classical=r.classical, rate=r.rate, interval=r.interval)
+
+    return {"sites": [pack(campus), pack(home)], "bands": list(map(pack, bands)),
+            "pooled": list(map(pack, cumulative(bands)))}
+
+
 def figure(rows):
     campus, bands = validate(rows)
+    if any(row.interval[1] > 0.30 for row in bands):
+        raise ValueError("The report chart uses a fixed 0–30% axis")
     parts = ['<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="720" '
              'viewBox="0 0 1080 720" role="img" aria-labelledby="title desc">',
              '<title id="title">Classical key exchange by Tranco rank</title>',
@@ -122,9 +150,14 @@ def figure(rows):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="Verify the committed chart")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--check", action="store_true", help="Verify the committed chart")
+    modes.add_argument("--json", action="store_true", help="Print the animation data")
     args = parser.parse_args()
     rows = read_counts()
+    if args.json:
+        print(json.dumps(animation_data(rows)))
+        return
     for r in rows:
         low, high = r.interval
         print(f"{r.site:11} {r.start:>6,}–{r.end:>7,}   {r.classical:>5,}/{r.eligible:>6,}"

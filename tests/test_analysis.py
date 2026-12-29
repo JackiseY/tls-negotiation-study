@@ -1,8 +1,10 @@
 import unittest
 from dataclasses import replace
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from xml.etree import ElementTree
 
-from analyze import Count, ROOT, figure, read_counts, validate
+from analyze import Count, ROOT, animation_data, cumulative, figure, read_counts, validate
 
 
 class SummaryTests(unittest.TestCase):
@@ -27,6 +29,38 @@ class SummaryTests(unittest.TestCase):
         for x in (0, 10):
             r = Count("Campus", 1, 10, 10, x)
             self.assertTrue(0 <= r.interval[0] <= r.rate <= r.interval[1] <= 1)
+
+    def test_original_rank_counts(self):
+        self.assertEqual([(b.classical, b.eligible) for b in self.bands],
+                         [(96, 440), (640, 4369), (2079, 18653), (1835, 26832)])
+
+    def test_accumulated_counts(self):
+        pooled = list(cumulative(self.bands))
+        self.assertEqual(pooled[-1], self.campus)
+        self.assertEqual([(r.classical, r.eligible) for r in pooled[1:3]],
+                         [(736, 4809), (2815, 23462)])
+        self.assertEqual([f"{r.rate:.1%}" for r in pooled],
+                         ["21.8%", "15.3%", "12.0%", "9.2%"])
+
+    def test_animation_series(self):
+        data = animation_data(self.rows[::-1])
+        self.assertEqual(data["pooled"][-1], data["sites"][0])
+        self.assertEqual([r["site"] for r in data["sites"]], ["Campus", "Residential"])
+        self.assertEqual([r["start"] for r in data["bands"]], [1, 1001, 10001, 50001])
+
+    def test_csv_width(self):
+        source = (ROOT / "data/counts.csv").read_text(encoding="utf-8")
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "counts.csv"
+            for replacement in ["", ",4650,extra"]:
+                path.write_text(source.replace(",4650", replacement), encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "columns at line 2"):
+                    read_counts(path)
+
+    def test_axis_bounds(self):
+        exaggerated = [replace(row, classical=row.eligible) for row in self.rows]
+        with self.assertRaisesRegex(ValueError, "axis"):
+            figure(exaggerated)
 
     def test_bad_rows(self):
         for changes in (dict(eligible=0), dict(classical=-1), dict(classical=441),
